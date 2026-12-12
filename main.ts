@@ -15,7 +15,7 @@
 // The closing clause is a new fact, not an echo (§1.4): the wallet
 // resigns and now works for the candle — a decision that reframes the
 // resignation opening instead of repeating "broke". Length follows the
-// accumulation machine (§1.8), ~155 characters, inside the 200 gate.
+// accumulation machine (§1.8), 161 characters, inside the 200 gate.
 // Deliberately not the brief's example items (shoes, steam sale,
 // cousin's wedding envelope, forgotten subscription) and not the
 // leftover-change-plus-receipt motif already in the feed.
@@ -40,6 +40,12 @@ if (/[\r\n]/.test(LINE)) {
 }
 if (/https?:\/\/|www\./i.test(LINE)) {
   throw new Error("line must not contain a link");
+}
+// Wallet-like strings: an EVM address (0x + 40 hex) or a Solana address
+// (32-44 base58 chars, whose alphabet excludes 0, O, I, and l). The line
+// is prose, so a run that long with no spaces is never a real word here.
+if (/0x[0-9a-fA-F]{40}/.test(LINE) || /[1-9A-HJ-NP-Za-km-z]{32,44}/.test(LINE)) {
+  throw new Error("line must not contain a wallet-like string");
 }
 
 mkdirSync("/output", { recursive: true });
